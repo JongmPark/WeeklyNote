@@ -1,0 +1,397 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#ffffff" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="주간회의록" />
+  <link rel="manifest" href="manifest.json" />
+  <title>주간회의록</title>
+  <style>
+    :root{--bg:#fff;--card:#fff;--text:#1f2937;--muted:#6b7280;--line:#e5e7eb;--soft:#f9fafb;--radius:16px;--shadow:0 1px 0 rgba(0,0,0,.03)}
+    *{box-sizing:border-box} body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,Apple SD Gothic Neo,Noto Sans KR,sans-serif;background:var(--bg);color:var(--text)}
+    .app{max-width:520px;margin:0 auto;padding:16px 14px 28px;padding-bottom:calc(28px + env(safe-area-inset-bottom))}
+    header{display:flex;justify-content:space-between;align-items:flex-start;padding:8px 2px 14px;border-bottom:1px solid var(--line);margin-bottom:12px}
+    .page-header{display:flex;align-items:center;gap:10px;padding:4px 2px 16px;border-bottom:1px solid var(--line);margin-bottom:14px}
+    .back{display:inline-flex;align-items:center;justify-content:center;text-decoration:none;color:var(--text);font-size:28px;font-weight:400;line-height:1;min-width:44px;min-height:44px;margin:0;border-radius:12px;-webkit-tap-highlight-color:transparent}
+    .back:active{background:var(--soft)}
+    .page-header .back{margin:0;flex-shrink:0}
+    .page-header h2{margin:0;font-size:18px;line-height:1.2;letter-spacing:-.02em}
+    .page-header .week{font-size:12px;color:var(--muted);padding-top:4px}
+    h1{margin:0;font-size:24px;line-height:1.1;letter-spacing:-.03em}.week{font-size:12px;color:var(--muted);padding-top:6px}
+    .hub{padding-top:8px}
+    .hub-title{margin:0;font-size:34px;line-height:1.15;letter-spacing:-.04em;font-weight:800}
+    .hub-sub{margin-top:10px;font-size:14px;color:var(--muted)}
+    .hub-menu{display:grid;gap:14px;margin-top:28px}
+    .hub-card{display:block;width:100%;text-align:left;text-decoration:none;border:1px solid var(--line);border-radius:20px;padding:26px 22px;background:#fff;color:var(--text);cursor:pointer;box-shadow:0 2px 12px rgba(15,23,42,.04);-webkit-tap-highlight-color:transparent;transition:transform .12s ease,box-shadow .12s ease}
+    .hub-card:active{transform:scale(.985);box-shadow:0 1px 6px rgba(15,23,42,.05)}
+    .hub-card.primary{background:linear-gradient(180deg,#f8fbff 0%,#eff6ff 100%);border-color:#dbeafe}
+    .hub-card.secondary{background:linear-gradient(180deg,#fff 0%,#f9fafb 100%)}
+    .hub-card-label{font-size:11px;font-weight:700;color:var(--muted);letter-spacing:.06em;text-transform:uppercase;margin-bottom:8px}
+    .hub-card-title{font-size:24px;font-weight:800;letter-spacing:-.03em}
+    .hub-card-desc{margin-top:8px;font-size:14px;color:var(--muted);line-height:1.45}
+    .hub-footer{margin-top:24px}
+    .panel{border:1px solid var(--line);border-radius:18px;background:var(--card);box-shadow:var(--shadow);overflow:hidden}
+    .panel-hd{padding:12px 14px;border-bottom:1px solid var(--line);font-size:12px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.04em;background:#fff}
+    .panel-bd{padding:14px}.stack{display:grid;gap:12px}.field{display:grid;gap:6px}.field label{font-size:12px;color:var(--muted);font-weight:600}
+    input,select,textarea,button{font:inherit} input,select,textarea{width:100%;border:1px solid var(--line);border-radius:14px;background:#fff;padding:12px 13px;color:var(--text);outline:none;min-height:46px}
+    textarea{min-height:118px;resize:vertical;line-height:1.55}
+    input:focus,select:focus,textarea:focus{border-color:#cbd5e1;box-shadow:0 0 0 3px rgba(37,99,235,.06)}
+    .btn{border:1px solid var(--line);background:#fff;color:var(--text);border-radius:14px;padding:12px 14px;cursor:pointer;min-height:46px;font-weight:600}
+    .btn.primary{border-color:#dbeafe;background:#eff6ff;color:#1d4ed8}.btn.danger{color:#b91c1c}.btn:active{transform:translateY(1px)}
+    .row{display:grid;grid-template-columns:1fr 1fr;gap:10px}.agenda-list{display:grid;gap:10px}.agenda{border:1px solid var(--line);border-radius:16px;padding:12px;background:#fff}
+    .agenda summary{list-style:none;cursor:pointer;display:flex;align-items:flex-start;justify-content:space-between;gap:10px;font-size:14px;font-weight:700}.agenda summary::-webkit-details-marker{display:none}
+    .agenda-body{padding-top:12px}.agenda-actions{display:flex;gap:8px;justify-content:flex-end;margin-top:12px;flex-wrap:wrap}
+    .chip{display:inline-flex;align-items:center;border:1px solid var(--line);border-radius:999px;padding:4px 8px;font-size:11px;line-height:1;color:var(--muted);background:#fff;white-space:nowrap}
+    .chip.high{background:#fff7ed;color:#9a3412}.chip.mid{background:#fafafa;color:#4b5563}.chip.low{background:#f9fafb;color:#6b7280}
+    .history-list{display:grid;gap:8px}.history-item{display:block;text-decoration:none;border:1px solid var(--line);border-radius:14px;padding:12px;background:#fff;color:var(--text)}
+    .history-item strong{display:block;font-size:14px;margin-bottom:4px}.history-item .meta{font-size:12px;color:var(--muted)}
+    .sidebar-inner{display:flex;flex-direction:column;gap:12px;min-height:120px}
+    .trash-block{margin-top:auto;padding-top:12px;border-top:1px solid var(--line)}
+    .trash-list{display:grid;gap:10px}
+    .trash-card{border:1px solid var(--line);border-radius:14px;padding:10px 12px;background:var(--soft)}
+    .trash-card summary{font-size:13px;font-weight:700;cursor:pointer;list-style:none;display:flex;justify-content:space-between;gap:8px;align-items:flex-start}
+    .trash-card summary::-webkit-details-marker{display:none}
+    .trash-src{font-size:11px;color:var(--muted);margin-bottom:6px}
+    .trash-body{padding-top:10px;font-size:13px;line-height:1.5}
+    .trash-actions{display:flex;gap:8px;justify-content:flex-end;margin-top:10px;flex-wrap:wrap}
+    .trash-actions .btn{min-height:40px;padding:10px 12px;font-size:13px}
+    .muted{color:var(--muted)} .empty{padding:10px 2px;color:var(--muted);font-size:14px}
+    @media (max-width: 700px){.app{padding:14px 12px 24px}.hub-title{font-size:30px}.hub-card{padding:24px 20px}.hub-card-title{font-size:22px}.row{grid-template-columns:1fr}.agenda summary{flex-direction:column;align-items:flex-start}}
+  </style>
+</head>
+<body>
+  <div class="app" id="app"></div>
+  <script>
+    const STORAGE_KEY = 'weekly_meeting_notes_v3';
+    const sample = {
+      currentWeek: '2026-W20',
+      agendas: [
+        { id: crypto.randomUUID(), title: '레이아웃 단순화', content: '표 느낌을 줄이고 메모장 느낌을 강화한다.', deadline: '2026-05-16', owner: 'Jongmin', priority: '높음', open: false },
+        { id: crypto.randomUUID(), title: '모바일 가독성 점검', content: '안건이 접히고 펼쳐지는지 확인한다.', deadline: '2026-05-17', owner: '본인', priority: '중간', open: false }
+      ],
+      history: [
+        { week: '2026-W19', title: '5월 둘째 주 회의', count: 3, memo: '지난 회의록 샘플입니다.', agendas: [
+          { title: '샘플 안건 A', content: '회의 안건 샘플 내용입니다.', deadline: '2026-05-12', owner: 'Jongmin', priority: '높음' },
+          { title: '샘플 안건 B', content: '두 번째 샘플 안건입니다.', deadline: '2026-05-13', owner: '팀', priority: '중간' }
+        ]},
+        { week: '2026-W18', title: '5월 첫째 주 회의', count: 2, memo: '이전 주 회의 내용 샘플입니다.', agendas: [
+          { title: '정리 항목', content: '지난주 정리 메모.', deadline: '2026-05-05', owner: '본인', priority: '낮음' }
+        ]}
+      ],
+      trash: [],
+      selectedHistory: null
+    };
+    const state = load();
+    function load(){ try{ const s = JSON.parse(localStorage.getItem(STORAGE_KEY)); return s || structuredClone(sample); } catch { return structuredClone(sample); } }
+    function save(){ localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); }
+    function ensureAgendaIds(agendas){
+      (agendas || []).forEach(a => { if (!a.id) a.id = crypto.randomUUID(); if (a.open == null) a.open = false; });
+    }
+    function migrateState(){
+      if (!Array.isArray(state.trash)) state.trash = [];
+      ensureAgendaIds(state.agendas);
+      state.history.forEach(h => { ensureAgendaIds(h.agendas); if (h.count == null) h.count = (h.agendas || []).length; });
+      state.trash.forEach(t => {
+        if (!t.trashId) t.trashId = crypto.randomUUID();
+        if (t.agenda) ensureAgendaIds([t.agenda]);
+      });
+    }
+    function sourceWeekLabel(week, type){
+      if (type === 'current') return `이번 주 · ${week}`;
+      return `지난 회의 · ${week}`;
+    }
+    function addToTrash(agenda, sourceMeta){
+      state.trash.push({
+        trashId: crypto.randomUUID(),
+        agenda: { ...agenda, open: false },
+        sourceWeek: sourceMeta.week,
+        sourceType: sourceMeta.type,
+        deletedAt: new Date().toISOString()
+      });
+    }
+    function restoreFromTrash(entry){
+      const a = { ...entry.agenda, open: false };
+      let restored = false;
+      if (entry.sourceType === 'history') {
+        const h = state.history.find(x => x.week === entry.sourceWeek);
+        if (h) {
+          if (!h.agendas) h.agendas = [];
+          h.agendas.push(a);
+          h.count = h.agendas.length;
+          restored = true;
+        }
+      } else if (entry.sourceWeek === state.currentWeek) {
+        state.agendas.push(a);
+        restored = true;
+      }
+      if (!restored) state.agendas.push(a);
+      state.trash = state.trash.filter(t => t.trashId !== entry.trashId);
+      save();
+    }
+    function purgeFromTrash(entry){
+      if (!confirm('휴지통에서 완전히 삭제할까요? 복구할 수 없습니다.')) return;
+      state.trash = state.trash.filter(t => t.trashId !== entry.trashId);
+      save();
+    }
+    migrateState();
+    function esc(s){ return String(s ?? '').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('\"','&quot;'); }
+    function pClass(v){ return v==='높음' ? 'high' : v==='중간' ? 'mid' : 'low'; }
+    function formatWeekMeetingTitle(weekKey){
+      const m = String(weekKey || '').match(/^(\d{4})-W(\d{1,2})$/);
+      if (!m) return '회의록';
+      const year = Number(m[1]);
+      const week = Number(m[2]);
+      const jan4 = new Date(year, 0, 4);
+      const jan4Day = jan4.getDay() || 7;
+      const week1Mon = new Date(jan4);
+      week1Mon.setDate(jan4.getDate() - jan4Day + 1);
+      const thu = new Date(week1Mon);
+      thu.setDate(week1Mon.getDate() + (week - 1) * 7 + 3);
+      const month = thu.getMonth() + 1;
+      const weekInMonth = Math.floor((thu.getDate() - 1) / 7) + 1;
+      return `${month}월 ${weekInMonth}주 회의록`;
+    }
+    const app = document.getElementById('app');
+    function bindBack(id, fn){
+      document.getElementById(id)?.addEventListener('click', (e) => { e.preventDefault(); fn(); });
+    }
+    function renderLanding(){
+      const agendaCount = state.agendas.length;
+      const historyCount = state.history.length;
+      app.innerHTML = `
+        <section class="hub">
+          <h1 class="hub-title">주간회의록</h1>
+          <p class="hub-sub">${esc(state.currentWeek)} · 이번 주 안건 ${agendaCount}개</p>
+          <div class="hub-menu">
+            <button class="hub-card primary" type="button" id="goWriteBtn">
+              <div class="hub-card-label">작성</div>
+              <div class="hub-card-title">회의록작성</div>
+              <div class="hub-card-desc">이번 주 회의 안건을 추가하고 관리합니다.</div>
+            </button>
+            <button class="hub-card secondary" type="button" id="goHistoryBtn">
+              <div class="hub-card-label">보기</div>
+              <div class="hub-card-title">지난회의록</div>
+              <div class="hub-card-desc">지난 ${historyCount}개 회의록을 확인합니다.</div>
+            </button>
+          </div>
+          <div class="hub-footer">${trashLinkHtml()}</div>
+        </section>`;
+      document.getElementById('goWriteBtn').onclick = renderWrite;
+      document.getElementById('goHistoryBtn').onclick = renderHistoryList;
+      document.getElementById('trashLink')?.addEventListener('click', (e) => { e.preventDefault(); renderTrash(); });
+    }
+    function renderWrite(){
+      app.innerHTML = `
+        <header class="page-header">
+          <a class="back" href="#" id="backBtn" aria-label="뒤로">←</a>
+          <div>
+            <h2>${esc(formatWeekMeetingTitle(state.currentWeek))}</h2>
+          </div>
+        </header>
+        <section class="panel main">
+          <div class="panel-bd stack">
+            <div class="field"><label>안건 제목</label><input id="newAgendaTitle" placeholder="예: 회의록 정리" /></div>
+            <div class="field"><label>메모</label><textarea id="newAgendaContent" placeholder="안건 메모를 적어주세요."></textarea></div>
+            <div class="row">
+              <div class="field"><label>데드라인</label><input type="date" id="newAgendaDeadline" /></div>
+              <div class="field"><label>담당자</label><input id="newAgendaOwner" placeholder="담당자" /></div>
+            </div>
+            <button class="btn primary" id="addAgendaBtn" type="button">안건 추가</button>
+            <div class="agenda-list" id="agendaList"></div>
+          </div>
+        </section>`;
+      bindBack('backBtn', renderLanding);
+      document.getElementById('addAgendaBtn').onclick = addAgenda;
+      renderAgendas();
+    }
+    function renderHistoryList(){
+      app.innerHTML = `
+        <header class="page-header">
+          <a class="back" href="#" id="backBtn" aria-label="뒤로">←</a>
+          <div>
+            <h2>지난 회의록</h2>
+            <div class="week">총 ${state.history.length}개</div>
+          </div>
+        </header>
+        <section class="panel">
+          <div class="panel-bd stack">
+            <div class="history-list">${state.history.map(h => `<a class="history-item" href="#week-${h.week}" data-week="${h.week}"><strong>${esc(h.title)}</strong><div class="meta">${esc(h.week)} · 안건 ${h.count}개</div></a>`).join('') || '<div class="empty">지난 회의록이 없습니다.</div>'}</div>
+          </div>
+        </section>`;
+      bindBack('backBtn', renderLanding);
+      document.querySelectorAll('.history-item[data-week]').forEach(a => a.onclick = (e) => { e.preventDefault(); renderHistory(a.dataset.week); });
+    }
+    function trashLinkHtml(){
+      const n = (state.trash || []).length;
+      return `<a class="history-item" href="#trash" id="trashLink"><strong>휴지통</strong><div class="meta">안건 ${n}개</div></a>`;
+    }
+    function trashCardsHtml(){
+      const items = state.trash || [];
+      return items.length ? items.map(t => {
+        const a = t.agenda || {};
+        return `
+        <details class="trash-card" data-trash-id="${t.trashId}">
+          <summary><span>${esc(a.title || '제목 없음')}</span><span class="chip ${pClass(a.priority)}">${esc(a.priority || '중간')}</span></summary>
+          <div class="trash-body">
+            <div class="trash-src">${esc(sourceWeekLabel(t.sourceWeek, t.sourceType))}</div>
+            <div class="muted" style="white-space:pre-wrap">${esc(a.content || '메모 없음')}</div>
+            <div class="row" style="margin-top:8px;font-size:12px">
+              <div class="muted">데드라인: ${esc(a.deadline || '-')}</div>
+              <div class="muted">담당자: ${esc(a.owner || '-')}</div>
+            </div>
+            <div class="trash-actions">
+              <button class="btn" type="button" data-action="restore">복원</button>
+              <button class="btn danger" type="button" data-action="purge">완전삭제</button>
+            </div>
+          </div>
+        </details>`;
+      }).join('') : '<div class="empty">휴지통이 비어 있습니다.</div>';
+    }
+    function bindTrashList(root){
+      root.querySelectorAll('.trash-card').forEach(card => {
+        const entry = () => state.trash.find(t => t.trashId === card.dataset.trashId);
+        card.querySelector('[data-action="restore"]')?.addEventListener('click', () => {
+          const t = entry(); if (!t) return;
+          restoreFromTrash(t);
+          renderTrash();
+        });
+        card.querySelector('[data-action="purge"]')?.addEventListener('click', () => {
+          const t = entry(); if (!t) return;
+          purgeFromTrash(t);
+          renderTrash();
+        });
+      });
+    }
+    function renderTrash(){
+      const n = (state.trash || []).length;
+      app.innerHTML = `
+        <header class="page-header">
+          <a class="back" href="#" id="backBtn" aria-label="뒤로">←</a>
+          <div>
+            <h2>휴지통</h2>
+            <div class="week">안건 ${n}개</div>
+          </div>
+        </header>
+        <section class="panel">
+          <div class="panel-hd">삭제된 안건</div>
+          <div class="panel-bd stack">
+            <div class="trash-list" id="trashPageList"></div>
+          </div>
+        </section>`;
+      bindBack('backBtn', renderLanding);
+      const listEl = document.getElementById('trashPageList');
+      listEl.innerHTML = trashCardsHtml();
+      bindTrashList(listEl);
+    }
+    function agendaCardsHtml(agendas, emptyText){
+      return agendas.length ? agendas.map(a => `
+        <details class="agenda" data-id="${a.id}" ${a.open ? 'open' : ''}>
+          <summary>
+            <span>${esc(a.title || '제목 없음')}</span>
+            <span class="chip ${pClass(a.priority)}">${esc(a.priority || '중간')}</span>
+          </summary>
+          <div class="agenda-body">
+            <div class="field"><label>제목</label><input data-field="title" value="${esc(a.title)}" /></div>
+            <div class="field" style="margin-top:10px"><label>메모</label><textarea data-field="content">${esc(a.content || '')}</textarea></div>
+            <div class="row" style="margin-top:10px">
+              <div class="field"><label>데드라인</label><input type="date" data-field="deadline" value="${a.deadline || ''}" /></div>
+              <div class="field"><label>담당자</label><input data-field="owner" value="${esc(a.owner)}" /></div>
+            </div>
+            <div class="agenda-actions">
+              <button class="btn" type="button" data-action="edit">수정</button>
+              <button class="btn danger" type="button" data-action="delete">삭제</button>
+            </div>
+          </div>
+        </details>`).join('') : `<div class="empty">${emptyText}</div>`;
+    }
+    function bindAgendaList(root, getAgendas, { sourceMeta, onRefresh } = {}){
+      root.querySelectorAll('.agenda').forEach(card => {
+        const id = card.dataset.id;
+        const item = () => getAgendas().find(x => x.id === id);
+        card.querySelector('summary').onclick = (e) => {
+          e.preventDefault();
+          const x = item(); if (!x) return;
+          x.open = !x.open;
+          getAgendas().forEach(y => { if (y.id !== id) y.open = false; });
+          save(); onRefresh?.();
+        };
+        card.querySelector('[data-action="edit"]').onclick = () => {
+          const x = item(); if (!x) return;
+          x.open = true;
+          getAgendas().forEach(y => { if (y.id !== id) y.open = false; });
+          save(); onRefresh?.();
+        };
+        card.querySelector('[data-action="delete"]').onclick = () => {
+          if (!confirm('이 안건을 휴지통으로 이동할까요?')) return;
+          const list = getAgendas();
+          const idx = list.findIndex(x => x.id === id);
+          if (idx < 0) return;
+          const [removed] = list.splice(idx, 1);
+          addToTrash(removed, sourceMeta);
+          save(); onRefresh?.();
+        };
+        card.querySelectorAll('[data-field]').forEach(input => {
+          const apply = e => { const x = item(); if (!x) return; x[input.dataset.field] = e.target.value; save(); };
+          input.addEventListener('input', apply);
+          input.addEventListener('change', apply);
+        });
+      });
+    }
+    function renderAgendas(){
+      const el = document.getElementById('agendaList');
+      el.innerHTML = agendaCardsHtml(state.agendas, '안건이 없습니다. 위에서 추가해 주세요.');
+      bindAgendaList(el, () => state.agendas, {
+        sourceMeta: { type: 'current', week: state.currentWeek },
+        onRefresh: renderWrite
+      });
+    }
+    function addAgenda(){
+      const a = { id: crypto.randomUUID(), title: document.getElementById('newAgendaTitle').value.trim(), content: document.getElementById('newAgendaContent').value.trim(), deadline: document.getElementById('newAgendaDeadline').value, owner: document.getElementById('newAgendaOwner').value.trim(), priority: '중간', open: true };
+      state.agendas.push(a);
+      document.getElementById('newAgendaTitle').value = '';
+      document.getElementById('newAgendaContent').value = '';
+      document.getElementById('newAgendaDeadline').value = '';
+      document.getElementById('newAgendaOwner').value = '';
+      save();
+      renderWrite();
+      setTimeout(() => document.querySelector('.agenda:last-child')?.scrollIntoView({ behavior: 'smooth', block: 'end' }), 0);
+    }
+    function renderHistory(week){
+      const h = state.history.find(x => x.week === week);
+      if (!h) return;
+      ensureAgendaIds(h.agendas);
+      if (!h.agendas) h.agendas = [];
+      app.innerHTML = `
+        <header class="page-header">
+          <a class="back" href="#" id="backBtn" aria-label="뒤로">←</a>
+          <div>
+            <h2>${esc(h.title)}</h2>
+            <div class="week">${esc(h.week)}</div>
+          </div>
+        </header>
+        <section class="panel">
+          <div class="panel-bd stack">
+            <div class="muted">${esc(h.memo)}</div>
+            <div class="agenda-list" id="historyAgendaList"></div>
+          </div>
+        </section>`;
+      bindBack('backBtn', renderHistoryList);
+      const listEl = document.getElementById('historyAgendaList');
+      listEl.innerHTML = agendaCardsHtml(h.agendas, '안건이 없습니다.');
+      bindAgendaList(listEl, () => h.agendas, {
+        sourceMeta: { type: 'history', week: h.week },
+        onRefresh: () => {
+          h.count = h.agendas.length;
+          save();
+          renderHistory(week);
+        }
+      });
+    }
+    renderLanding();
+    if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(()=>{});
+  </script>
+</body>
+</html>
